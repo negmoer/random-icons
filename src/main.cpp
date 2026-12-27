@@ -110,32 +110,28 @@ public:
     }
 };
 
-// Табличка на верёвке под магазином
-static CCNode* createSign() {
-    auto sign = CCNode::create();
-    sign->setContentSize({72.f, 50.f});
+// Копия таблички магазина с другой надписью
+static CCSprite* createSign(CCSprite* shopSprite) {
+    auto sign = CCSprite::createWithSpriteFrame(shopSprite->displayFrame());
+    auto size = sign->getContentSize();
 
-    for (float x : {20.f, 49.f}) {
-        auto rope = CCLayerColor::create({120, 70, 30, 255}, 3.f, 16.f);
-        rope->setPosition({x, 34.f});
-        sign->addChild(rope);
+    // заплатка поверх надписи THE SHOP
+    auto patch = CCScale9Sprite::create("square02b_001.png");
+    patch->setColor({205, 110, 35});
+    patch->setContentSize({128.f, 62.f});
+    patch->setScale(0.5f);
+    patch->setPosition({size.width / 2, size.height / 2});
+    patch->setRotation(-10.f);
+    sign->addChild(patch);
+
+    char const* words[] = {"RANDOM", "ICONS"};
+    for (int i = 0; i < 2; i++) {
+        auto label = CCLabelBMFont::create(words[i], "bigFont.fnt");
+        label->setColor({255, 235, 130});
+        label->limitLabelWidth(112.f, 0.8f, 0.2f);
+        label->setPosition({64.f, i == 0 ? 43.f : 18.f});
+        patch->addChild(label);
     }
-
-    auto plank = CCScale9Sprite::create("GJ_square01.png");
-    plank->setContentSize({144.f, 76.f});
-    plank->setScale(0.5f);
-    plank->setPosition({36.f, 19.f});
-    sign->addChild(plank);
-
-    auto top = CCLabelBMFont::create("RANDOM", "bigFont.fnt");
-    top->setScale(0.33f);
-    top->setPosition({36.f, 27.f});
-    sign->addChild(top);
-
-    auto bottom = CCLabelBMFont::create("ICONS", "bigFont.fnt");
-    bottom->setScale(0.4f);
-    bottom->setPosition({36.f, 12.f});
-    sign->addChild(bottom);
 
     return sign;
 }
@@ -144,24 +140,26 @@ class $modify(RandomGarageLayer, GJGarageLayer) {
     bool init() {
         if (!GJGarageLayer::init()) return false;
 
+        auto shop = typeinfo_cast<CCMenuItemSpriteExtra*>(this->getChildByIDRecursive("shop-button"));
+        if (!shop) return true;
+        auto shopSprite = typeinfo_cast<CCSprite*>(shop->getNormalImage());
+        if (!shopSprite) return true;
+
         auto menu = CCMenu::create();
         menu->setID("random-menu"_spr);
         menu->setPosition({0.f, 0.f});
         this->addChild(menu, 10);
 
-        auto win = CCDirector::get()->getWinSize();
-        CCPoint pos = {45.f, win.height - 110.f};
-        if (auto shop = this->getChildByIDRecursive("shop-button")) {
-            auto box = shop->boundingBox();
-            auto world = shop->getParent()->convertToWorldSpace({box.getMidX(), box.getMinY()});
-            pos = this->convertToNodeSpace(world);
-            pos.y -= 22.f;
-        }
-
         auto button = CCMenuItemSpriteExtra::create(
-            createSign(), this, menu_selector(RandomGarageLayer::onRandomSign)
+            createSign(shopSprite), this, menu_selector(RandomGarageLayer::onRandomSign)
         );
-        button->setPosition(pos);
+        button->setScale(shop->getScale());
+        button->m_baseScale = shop->getScale();
+
+        // справа от магазина, на той же высоте
+        auto world = shop->getParent()->convertToWorldSpace(shop->getPosition());
+        auto pos = this->convertToNodeSpace(world);
+        button->setPosition({pos.x + 100.f, pos.y});
         menu->addChild(button);
         return true;
     }
