@@ -118,9 +118,9 @@ static CCSprite* createSign(CCSprite* shopSprite) {
     // заплатка поверх надписи THE SHOP
     auto patch = CCScale9Sprite::create("square02b_001.png");
     patch->setColor({205, 110, 35});
-    patch->setContentSize({128.f, 62.f});
+    patch->setContentSize({120.f, 56.f});
     patch->setScale(0.5f);
-    patch->setPosition({size.width / 2, size.height / 2});
+    patch->setPosition({size.width / 2, size.height / 2 - 12.f});
     patch->setRotation(-10.f);
     sign->addChild(patch);
 
@@ -128,8 +128,8 @@ static CCSprite* createSign(CCSprite* shopSprite) {
     for (int i = 0; i < 2; i++) {
         auto label = CCLabelBMFont::create(words[i], "bigFont.fnt");
         label->setColor({255, 235, 130});
-        label->limitLabelWidth(112.f, 0.8f, 0.2f);
-        label->setPosition({64.f, i == 0 ? 43.f : 18.f});
+        label->limitLabelWidth(104.f, 0.8f, 0.2f);
+        label->setPosition({60.f, i == 0 ? 39.f : 16.f});
         patch->addChild(label);
     }
 
@@ -156,10 +156,11 @@ class $modify(RandomGarageLayer, GJGarageLayer) {
         button->setScale(shop->getScale());
         button->m_baseScale = shop->getScale();
 
-        // справа от магазина, на той же высоте
+        // в правой части экрана, симметрично магазину
         auto world = shop->getParent()->convertToWorldSpace(shop->getPosition());
         auto pos = this->convertToNodeSpace(world);
-        button->setPosition({pos.x + 100.f, pos.y});
+        auto win = CCDirector::get()->getWinSize();
+        button->setPosition({win.width - pos.x, pos.y});
         menu->addChild(button);
         return true;
     }
