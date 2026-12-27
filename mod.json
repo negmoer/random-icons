@@ -1,0 +1,10 @@
+{
+    "geode": "6.1.0",
+    "gd": { "win": "2.2091" },
+    "id": "me.random_icons",
+    "name": "Random Icons",
+    "version": "v1.0.0",
+    "developer": "me",
+    "description": "Random icons and colors buttons in the icon kit",
+    "dependencies": { "geode.node-ids": ">=v1.25.1" }
+}
